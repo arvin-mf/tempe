@@ -1,0 +1,90 @@
+package generator
+
+import (
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+func TestGenerateComponent(t *testing.T) {
+	tDir := t.TempDir()
+
+	wd, err := os.Getwd()
+	if err != nil {
+		t.Fatalf("failed to get current working directory: %v", err)
+	}
+
+	if err := os.Chdir(tDir); err != nil {
+		t.Fatalf("failed to change working directory: %v", err)
+	}
+	defer os.Chdir(wd)
+
+	tests := []struct {
+		name             string
+		cfg              ComponentConfig
+		expectedFilename string
+		mustContain      []string
+	}{
+		{
+			name: "All Filled, With Interface",
+			cfg: ComponentConfig{
+				Name:          "something",
+				Package:       "srv",
+				Type:          "service",
+				WithInterface: true,
+			},
+			expectedFilename: "something_service.go",
+			mustContain: []string{
+				"package srv",
+				"SomethingService interface",
+				"somethingService struct",
+				"func NewSomethingService() SomethingService",
+				"return &somethingService{}",
+			},
+		},
+		{
+			name: "All Filled, No Interface",
+			cfg: ComponentConfig{
+				Name:          "something",
+				Package:       "srv",
+				Type:          "service",
+				WithInterface: false,
+			},
+			expectedFilename: "something_service.go",
+			mustContain: []string{
+				"package srv",
+				"SomethingService struct",
+				"func NewSomethingService() *SomethingService",
+				"return &SomethingService{}",
+			},
+		},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			err := GenerateComponent(test.cfg)
+			if err != nil {
+				t.Fatalf("GenerateComponent returned an error: %v", err)
+			}
+
+			path := filepath.Join(tDir, test.expectedFilename)
+			if _, err := os.Stat(path); os.IsNotExist(err) {
+				t.Errorf("expected file '%s' was not created", test.expectedFilename)
+			}
+
+			content, err := os.ReadFile(path)
+			if err != nil {
+				t.Fatalf("failed to read generated file: %v", err)
+			}
+
+			contentStr := string(content)
+
+			for _, text := range test.mustContain {
+				if !strings.Contains(contentStr, text) {
+					t.Errorf("generated file missing expected content: %s", text)
+				}
+			}
+		})
+	}
+}
