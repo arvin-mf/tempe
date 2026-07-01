@@ -1,8 +1,6 @@
 package main
 
 import (
-	"fmt"
-
 	"github.com/arvin-mf/tempe/internal/generator"
 	"github.com/spf13/cobra"
 )
@@ -44,9 +42,9 @@ func runGenerator(c *cobra.Command, compType string) {
 	}
 
 	if err := generator.GenerateComponent(cfg); err != nil {
-		fmt.Printf("Failed to generate %s: %v\n", compType, err)
+		c.Printf("Failed to generate %s: %v\n", compType, err)
 		return
 	}
 
-	fmt.Printf("Successfully generated %s in package %s!\n", name, pkg)
+	c.Printf("Successfully generated %s in package %s!\n", name, pkg)
 }

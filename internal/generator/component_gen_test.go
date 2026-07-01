@@ -27,7 +27,7 @@ func TestGenerateComponent(t *testing.T) {
 		mustContain      []string
 	}{
 		{
-			name: "All Filled, With Interface",
+			name: "AllFilled_WithInterface",
 			cfg: ComponentConfig{
 				Name:          "something",
 				Package:       "srv",
@@ -44,7 +44,7 @@ func TestGenerateComponent(t *testing.T) {
 			},
 		},
 		{
-			name: "All Filled, No Interface",
+			name: "AllFilled_NoInterface",
 			cfg: ComponentConfig{
 				Name:          "something",
 				Package:       "srv",
