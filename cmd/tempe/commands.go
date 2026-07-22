@@ -13,6 +13,7 @@ func init() {
 func setupFlags(c *cobra.Command) {
 	c.Flags().StringP("name", "n", "", "Name of the component (required)")
 	c.Flags().StringP("pkg", "p", "", "Package name (default: component type)")
+	c.Flags().StringP("dir", "d", "", "Target directory name (default: .)")
 	c.Flags().BoolP("interface", "i", false, "Generate the component with an interface along")
 	c.MarkFlagRequired("name")
 }
@@ -28,6 +29,7 @@ var serviceCmd = &cobra.Command{
 func runGenerator(c *cobra.Command, compType string) {
 	name, _ := c.Flags().GetString("name")
 	pkg, _ := c.Flags().GetString("pkg")
+	dir, _ := c.Flags().GetString("dir")
 	withInterface, _ := c.Flags().GetBool("interface")
 
 	if pkg == "" {
@@ -38,6 +40,7 @@ func runGenerator(c *cobra.Command, compType string) {
 		Name:          name,
 		Package:       pkg,
 		Type:          compType,
+		Dir:           dir,
 		WithInterface: withInterface,
 	}
 

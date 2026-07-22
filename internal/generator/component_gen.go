@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"path/filepath"
 	"strings"
 	"text/template"
 )
@@ -12,6 +13,7 @@ type ComponentConfig struct {
 	Name          string
 	Package       string
 	Type          string
+	Dir           string
 	WithInterface bool
 }
 
@@ -66,7 +68,18 @@ func GenerateComponent(cfg ComponentConfig) error {
 	// 4. file creation
 	fileName := fmt.Sprintf("%s_%s.go", strings.ToLower(nameTitle), typeLower)
 
-	file, err := os.Create(fileName)
+	dir := strings.TrimSpace(cfg.Dir)
+	if dir == "" {
+		dir = "."
+	}
+
+	if err := os.MkdirAll(dir, 0755); err != nil {
+		return fmt.Errorf("failed to create target directory '%s': %w", dir, err)
+	}
+
+	path := filepath.Join(dir, fileName)
+
+	file, err := os.Create(path)
 	if err != nil {
 		return err
 	}
