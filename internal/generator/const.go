@@ -1,5 +1,9 @@
 package generator
 
+import "regexp"
+
+var validNameRegex = regexp.MustCompile(`^[a-zA-Z][a-zA-Z0-9_-]*$`)
+
 const componentFileTemplate = `package {{.Package}}
 {{if .WithInterface}}
 type {{.NameTitle}}{{.TypeTitle}} interface {

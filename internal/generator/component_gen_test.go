@@ -25,6 +25,7 @@ func TestGenerateComponent(t *testing.T) {
 		cfg              ComponentConfig
 		expectedFilename string
 		mustContain      []string
+		expectError      bool
 	}{
 		{
 			name: "AllFilled_WithInterface",
@@ -59,11 +60,46 @@ func TestGenerateComponent(t *testing.T) {
 				"return &SomethingService{}",
 			},
 		},
+		{
+			name: "Error_InvalidCharacter_StartsWithNumber",
+			cfg: ComponentConfig{
+				Name:    "7something",
+				Package: "srv",
+				Type:    "service",
+			},
+			expectError: true,
+		},
+		{
+			name: "Error_InvalidCharacter_StartsWithUnderscore",
+			cfg: ComponentConfig{
+				Name:    "_something",
+				Package: "srv",
+				Type:    "service",
+			},
+			expectError: true,
+		},
+		{
+			name: "Error_InvalidCharacter_StartsWithHyphen",
+			cfg: ComponentConfig{
+				Name:    "-something",
+				Package: "srv",
+				Type:    "service",
+			},
+			expectError: true,
+		},
 	}
 
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
 			err := GenerateComponent(test.cfg)
+
+			if test.expectError {
+				if err == nil {
+					t.Errorf("expected an error for case %s, got nil", test.name)
+				}
+				return
+			}
+
 			if err != nil {
 				t.Fatalf("GenerateComponent returned an error: %v", err)
 			}

@@ -18,6 +18,10 @@ type ComponentConfig struct {
 }
 
 func GenerateComponent(cfg ComponentConfig) error {
+	if !validNameRegex.MatchString(cfg.Name) {
+		return fmt.Errorf("invalid component name '%s': only alphanumeric, underscores, and hyphens are allowed", cfg.Name)
+	}
+
 	caser := cases.Title(language.English)
 
 	nameTitle := caser.String(cfg.Name)
