@@ -3,7 +3,7 @@ package generator
 import "regexp"
 
 var (
-	validNameRegex       = regexp.MustCompile(`^[a-zA-Z][a-zA-Z0-9_-]*$`)
+	validNameRegex       = regexp.MustCompile(`^[a-zA-Z][a-zA-Z0-9_\s-]*$`)
 	startWithLetterRegex = regexp.MustCompile(`^[a-zA-Z]`)
 )
 

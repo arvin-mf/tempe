@@ -61,7 +61,44 @@ func TestGenerateComponent(t *testing.T) {
 			},
 		},
 		{
-			name: "Error_InvalidCharacter_StartsWithNumber",
+			name: "SpacedName",
+			cfg: ComponentConfig{
+				Name:    "first second third",
+				Package: "srv",
+				Type:    "service",
+			},
+			expectedFilename: "firstsecondthird_service.go",
+			mustContain: []string{
+				"package srv",
+				"FirstSecondThirdService struct",
+				"func NewFirstSecondThirdService() *FirstSecondThirdService",
+			},
+		},
+		{
+			name: "SpacedName_TrailingLeading",
+			cfg: ComponentConfig{
+				Name:    " second ",
+				Package: "srv",
+				Type:    "service",
+			},
+			expectedFilename: "second_service.go",
+			mustContain: []string{
+				"package srv",
+				"SecondService struct",
+				"func NewSecondService() *SecondService",
+			},
+		},
+		{
+			name: "Error_EmptyName",
+			cfg: ComponentConfig{
+				Name:    "   ",
+				Package: "srv",
+				Type:    "service",
+			},
+			expectError: true,
+		},
+		{
+			name: "Error_InvalidNameCharacter_StartsWithNumber",
 			cfg: ComponentConfig{
 				Name:    "7something",
 				Package: "srv",
@@ -70,7 +107,7 @@ func TestGenerateComponent(t *testing.T) {
 			expectError: true,
 		},
 		{
-			name: "Error_InvalidCharacter_StartsWithUnderscore",
+			name: "Error_InvalidNameCharacter_StartsWithUnderscore",
 			cfg: ComponentConfig{
 				Name:    "_something",
 				Package: "srv",
@@ -79,7 +116,7 @@ func TestGenerateComponent(t *testing.T) {
 			expectError: true,
 		},
 		{
-			name: "Error_InvalidCharacter_StartsWithHyphen",
+			name: "Error_InvalidNameCharacter_StartsWithHyphen",
 			cfg: ComponentConfig{
 				Name:    "-something",
 				Package: "srv",
