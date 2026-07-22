@@ -1,13 +1,11 @@
 package generator
 
 import (
+	"errors"
 	"fmt"
 	"os"
 	"strings"
 	"text/template"
-
-	"golang.org/x/text/cases"
-	"golang.org/x/text/language"
 )
 
 type ComponentConfig struct {
@@ -18,17 +16,38 @@ type ComponentConfig struct {
 }
 
 func GenerateComponent(cfg ComponentConfig) error {
-	if !validNameRegex.MatchString(cfg.Name) {
-		return fmt.Errorf("invalid component name '%s': only alphanumeric, underscores, and hyphens are allowed", cfg.Name)
+	cleanName := strings.TrimSpace(cfg.Name)
+	if cleanName == "" {
+		return errors.New("component name cannot be empty")
 	}
 
-	caser := cases.Title(language.English)
+	if !validNameRegex.MatchString(cleanName) {
+		return fmt.Errorf("invalid component name '%s': only alphanumeric, spaces, underscores, and hyphens are allowed", cfg.Name)
+	}
 
-	nameTitle := caser.String(cfg.Name)
-	typeLower := strings.ToLower(cfg.Type)
-	typeTitle := caser.String(typeLower)
+	nameTitle := formatPascalCase(cleanName)
+	nameRaw := formatCamelCase(nameTitle)
 
-	fileName := fmt.Sprintf("%s_%s.go", strings.ToLower(cfg.Name), typeLower)
+	if nameTitle == "" || !startWithLetterRegex.MatchString(nameTitle) {
+		return fmt.Errorf("invalid component name '%s': must start with a letter", cfg.Name)
+	}
+
+	cleanType := strings.TrimSpace(cfg.Type)
+	if cleanType == "" {
+		return errors.New("component type cannot be empty")
+	}
+
+	if !validNameRegex.MatchString(cleanType) {
+		return fmt.Errorf("invalid component type '%s': only alphanumeric, spaces, underscores, and hyphens are allowed", cfg.Type)
+	}
+
+	typeTitle := formatPascalCase(cleanType)
+	if typeTitle == "" || !startWithLetterRegex.MatchString(typeTitle) {
+		return fmt.Errorf("invalid component type '%s': must start with a letter", cfg.Type)
+	}
+	typeLower := strings.ToLower(typeTitle)
+
+	fileName := fmt.Sprintf("%s_%s.go", strings.ToLower(nameTitle), typeLower)
 
 	file, err := os.Create(fileName)
 	if err != nil {
@@ -43,7 +62,7 @@ func GenerateComponent(cfg ComponentConfig) error {
 
 	data := map[string]any{
 		"Package":       cfg.Package,
-		"NameRaw":       cfg.Name,
+		"NameRaw":       nameRaw,
 		"NameTitle":     nameTitle,
 		"TypeTitle":     typeTitle,
 		"WithInterface": cfg.WithInterface,

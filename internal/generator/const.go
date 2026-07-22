@@ -2,7 +2,10 @@ package generator
 
 import "regexp"
 
-var validNameRegex = regexp.MustCompile(`^[a-zA-Z][a-zA-Z0-9_-]*$`)
+var (
+	validNameRegex       = regexp.MustCompile(`^[a-zA-Z][a-zA-Z0-9_-]*$`)
+	startWithLetterRegex = regexp.MustCompile(`^[a-zA-Z]`)
+)
 
 const componentFileTemplate = `package {{.Package}}
 {{if .WithInterface}}
