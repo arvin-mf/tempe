@@ -98,16 +98,16 @@ func TestGenerateComponent(t *testing.T) {
 			expectError: true,
 		},
 		{
-			name: "Error_InvalidNameCharacter_StartsWithNumber",
+			name: "Error_InvalidNameCharacter_ContainsSpecial",
 			cfg: ComponentConfig{
-				Name:    "7something",
+				Name:    "some&thing",
 				Package: "srv",
 				Type:    "service",
 			},
 			expectError: true,
 		},
 		{
-			name: "Error_InvalidNameCharacter_StartsWithUnderscore",
+			name: "Error_InvalidNameCharacter_StartsWithOtherThanLetter",
 			cfg: ComponentConfig{
 				Name:    "_something",
 				Package: "srv",
@@ -116,11 +116,57 @@ func TestGenerateComponent(t *testing.T) {
 			expectError: true,
 		},
 		{
-			name: "Error_InvalidNameCharacter_StartsWithHyphen",
+			name: "SpacedType",
 			cfg: ComponentConfig{
-				Name:    "-something",
+				Name:    "something",
 				Package: "srv",
-				Type:    "service",
+				Type:    "side service",
+			},
+			expectedFilename: "something_sideservice.go",
+			mustContain: []string{
+				"package srv",
+				"SomethingSideService struct",
+				"func NewSomethingSideService() *SomethingSideService",
+			},
+		},
+		{
+			name: "SpacedType_TrailingLeading",
+			cfg: ComponentConfig{
+				Name:    "something",
+				Package: "srv",
+				Type:    " service ",
+			},
+			expectedFilename: "something_service.go",
+			mustContain: []string{
+				"package srv",
+				"SomethingService struct",
+				"func NewSomethingService() *SomethingService",
+			},
+		},
+		{
+			name: "Error_EmptyType",
+			cfg: ComponentConfig{
+				Name:    "something",
+				Package: "srv",
+				Type:    "   ",
+			},
+			expectError: true,
+		},
+		{
+			name: "Error_InvalidTypeCharacter_ContainsSpecial",
+			cfg: ComponentConfig{
+				Name:    "something",
+				Package: "srv",
+				Type:    "serv&ice",
+			},
+			expectError: true,
+		},
+		{
+			name: "Error_InvalidTypeCharacter_StartsWithOtherThanLetter",
+			cfg: ComponentConfig{
+				Name:    "something",
+				Package: "srv",
+				Type:    "_service",
 			},
 			expectError: true,
 		},
