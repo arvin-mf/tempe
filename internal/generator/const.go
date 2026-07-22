@@ -4,8 +4,17 @@ import "regexp"
 
 var (
 	validNameRegex       = regexp.MustCompile(`^[a-zA-Z][a-zA-Z0-9_\s-]*$`)
+	validPackageRegex    = regexp.MustCompile(`^[a-z][a-z0-9_]*$`)
 	startWithLetterRegex = regexp.MustCompile(`^[a-zA-Z]`)
 )
+
+var goKeywords = map[string]bool{
+	"break": true, "case": true, "chan": true, "const": true, "continue": true, "default": true, "defer": true, "else": true, "fallthrough": true,
+	"for": true, "func": true, "go": true, "goto": true, "if": true,
+	"import": true, "interface": true, "map": true, "package": true,
+	"range": true, "return": true, "select": true, "struct": true,
+	"switch": true, "type": true, "var": true,
+}
 
 const componentFileTemplate = `package {{.Package}}
 {{if .WithInterface}}

@@ -16,6 +16,7 @@ type ComponentConfig struct {
 }
 
 func GenerateComponent(cfg ComponentConfig) error {
+	// 1. name validation
 	cleanName := strings.TrimSpace(cfg.Name)
 	if cleanName == "" {
 		return errors.New("component name cannot be empty")
@@ -32,6 +33,7 @@ func GenerateComponent(cfg ComponentConfig) error {
 		return fmt.Errorf("invalid component name '%s': must start with a letter", cfg.Name)
 	}
 
+	// 2. type validation
 	cleanType := strings.TrimSpace(cfg.Type)
 	if cleanType == "" {
 		return errors.New("component type cannot be empty")
@@ -47,6 +49,21 @@ func GenerateComponent(cfg ComponentConfig) error {
 	}
 	typeLower := strings.ToLower(typeTitle)
 
+	// 3. package validation
+	cleanPkg := strings.ToLower(strings.TrimSpace(cfg.Package))
+	if cleanPkg == "" {
+		return errors.New("package name cannot be empty")
+	}
+
+	if goKeywords[cleanPkg] {
+		return fmt.Errorf("invalid package name '%s': cannot use Go reserved keywords", cfg.Package)
+	}
+
+	if !validPackageRegex.MatchString(cleanPkg) {
+		return fmt.Errorf("invalid package name '%s': must start with a letter and contain only alphanumeric and underscores", cfg.Package)
+	}
+
+	// 4. file creation
 	fileName := fmt.Sprintf("%s_%s.go", strings.ToLower(nameTitle), typeLower)
 
 	file, err := os.Create(fileName)
@@ -61,7 +78,7 @@ func GenerateComponent(cfg ComponentConfig) error {
 	}
 
 	data := map[string]any{
-		"Package":       cfg.Package,
+		"Package":       cleanPkg,
 		"NameRaw":       nameRaw,
 		"NameTitle":     nameTitle,
 		"TypeTitle":     typeTitle,

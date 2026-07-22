@@ -170,6 +170,58 @@ func TestGenerateComponent(t *testing.T) {
 			},
 			expectError: true,
 		},
+		{
+			name: "Valid_PackageWithUnderscore",
+			cfg: ComponentConfig{
+				Name:    "something",
+				Package: "serv_ice_",
+				Type:    "service",
+			},
+			expectedFilename: "something_service.go",
+			mustContain: []string{
+				"package serv_ice_",
+				"SomethingService struct",
+			},
+		},
+		{
+			name: "Error_EmptyPackage",
+			cfg: ComponentConfig{
+				Name:    "something",
+				Package: "   ",
+				Type:    "service",
+			},
+			expectError: true,
+		},
+		{
+			name: "Error_InvalidPackage_ContainsSpecial",
+			cfg: ComponentConfig{
+				Name:    "something",
+				Package: "side srv",
+				Type:    "service",
+			},
+			expectError: true,
+		},
+		{
+			name: "Valid_PackageContainsUppercase",
+			cfg: ComponentConfig{
+				Name:    "something",
+				Package: "sideSrv",
+				Type:    "service",
+			},
+			expectedFilename: "something_service.go",
+			mustContain: []string{
+				"package sidesrv",
+			},
+		},
+		{
+			name: "Error_InvalidPackage_GoReservedKeyword",
+			cfg: ComponentConfig{
+				Name:    "something",
+				Package: "interface",
+				Type:    "service",
+			},
+			expectError: true,
+		},
 	}
 
 	for _, test := range tests {
