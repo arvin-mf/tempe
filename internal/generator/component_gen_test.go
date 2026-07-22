@@ -222,6 +222,36 @@ func TestGenerateComponent(t *testing.T) {
 			},
 			expectError: true,
 		},
+		{
+			name: "Valid_SubdirectorySingleLevel",
+			cfg: ComponentConfig{
+				Name:    "something",
+				Package: "srv",
+				Type:    "service",
+				Dir:     "services",
+			},
+			expectedFilename: "services/something_service.go",
+			mustContain: []string{
+				"package srv",
+				"SomethingService struct",
+				"func NewSomethingService() *SomethingService",
+			},
+		},
+		{
+			name: "Valid_SubdirectoryNested",
+			cfg: ComponentConfig{
+				Name:    "something",
+				Package: "srv",
+				Type:    "service",
+				Dir:     "internal/app/service",
+			},
+			expectedFilename: "internal/app/service/something_service.go",
+			mustContain: []string{
+				"package srv",
+				"SomethingService struct",
+				"func NewSomethingService() *SomethingService",
+			},
+		},
 	}
 
 	for _, test := range tests {
@@ -239,14 +269,13 @@ func TestGenerateComponent(t *testing.T) {
 				t.Fatalf("GenerateComponent returned an error: %v", err)
 			}
 
-			path := filepath.Join(tDir, test.expectedFilename)
-			if _, err := os.Stat(path); os.IsNotExist(err) {
-				t.Errorf("expected file '%s' was not created", test.expectedFilename)
+			if _, err := os.Stat(test.expectedFilename); os.IsNotExist(err) {
+				t.Errorf("expected file '%s' to exist, was not found", test.expectedFilename)
 			}
 
-			content, err := os.ReadFile(path)
+			content, err := os.ReadFile(test.expectedFilename)
 			if err != nil {
-				t.Fatalf("failed to read generated file: %v", err)
+				t.Fatalf("failed to read generated file '%s': %v", test.expectedFilename, err)
 			}
 
 			contentStr := string(content)
@@ -256,6 +285,17 @@ func TestGenerateComponent(t *testing.T) {
 					t.Errorf("generated file missing expected content: %s", text)
 				}
 			}
+
+			defer func() {
+				_ = os.Remove(test.expectedFilename)
+
+				if test.cfg.Dir != "" {
+					dirParts := strings.Split(filepath.ToSlash(strings.TrimSpace(test.cfg.Dir)), "/")
+					if len(dirParts) > 0 && dirParts[0] != "." && dirParts[0] != "" {
+						_ = os.RemoveAll(dirParts[0])
+					}
+				}
+			}()
 		})
 	}
 }
