@@ -222,6 +222,36 @@ func TestGenerateComponent(t *testing.T) {
 			},
 			expectError: true,
 		},
+		{
+			name: "Valid_SubdirectorySingleLevel",
+			cfg: ComponentConfig{
+				Name:    "something",
+				Package: "srv",
+				Type:    "service",
+				Dir:     "services",
+			},
+			expectedFilename: "services/something_service.go",
+			mustContain: []string{
+				"package srv",
+				"SomethingService struct",
+				"func NewSomethingService() *SomethingService",
+			},
+		},
+		{
+			name: "Valid_SubdirectoryNested",
+			cfg: ComponentConfig{
+				Name:    "something",
+				Package: "srv",
+				Type:    "service",
+				Dir:     "internal/app/service",
+			},
+			expectedFilename: "internal/app/service/something_service.go",
+			mustContain: []string{
+				"package srv",
+				"SomethingService struct",
+				"func NewSomethingService() *SomethingService",
+			},
+		},
 	}
 
 	for _, test := range tests {
