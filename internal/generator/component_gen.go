@@ -53,6 +53,17 @@ func GenerateComponent(cfg ComponentConfig) error {
 
 	// 3. package validation
 	cleanPkg := strings.ToLower(strings.TrimSpace(cfg.Package))
+
+	if cleanPkg == "" {
+		cleanDir := strings.TrimSpace(cfg.Dir)
+
+		if cleanDir != "" {
+			cleanPkg = strings.ToLower(filepath.Base(cleanDir))
+		} else {
+			cleanPkg = strings.ToLower(strings.TrimSpace(cfg.Type))
+		}
+	}
+
 	if cleanPkg == "" {
 		return errors.New("package name cannot be empty")
 	}
