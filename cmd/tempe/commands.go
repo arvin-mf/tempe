@@ -32,10 +32,6 @@ func runGenerator(c *cobra.Command, compType string) {
 	dir, _ := c.Flags().GetString("dir")
 	withInterface, _ := c.Flags().GetBool("interface")
 
-	if pkg == "" {
-		pkg = compType
-	}
-
 	cfg := generator.ComponentConfig{
 		Name:          name,
 		Package:       pkg,

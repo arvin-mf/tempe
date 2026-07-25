@@ -184,13 +184,17 @@ func TestGenerateComponent(t *testing.T) {
 			},
 		},
 		{
-			name: "Error_EmptyPackage",
+			name: "Valid_EmptyPackageProvidedType",
 			cfg: ComponentConfig{
 				Name:    "something",
 				Package: "   ",
 				Type:    "service",
 			},
-			expectError: true,
+			expectedFilename: "something_service.go",
+			mustContain: []string{
+				"package service",
+				"SomethingService struct",
+			},
 		},
 		{
 			name: "Error_InvalidPackage_ContainsSpecial",
