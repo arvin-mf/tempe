@@ -260,7 +260,7 @@ func TestGenerateComponent(t *testing.T) {
 
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			err := GenerateComponent(test.cfg)
+			_, err := GenerateComponent(test.cfg)
 
 			if test.expectError {
 				if err == nil {

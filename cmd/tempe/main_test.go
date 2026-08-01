@@ -10,14 +10,21 @@ import (
 	"github.com/spf13/pflag"
 )
 
-func TestCLI_ServiceCommand(t *testing.T) {
-	resetFlags := func() {
-		serviceCmd.Flags().VisitAll(func(flag *pflag.Flag) {
-			flag.Value.Set(flag.DefValue)
-			flag.Changed = false
+func resetFlags() {
+	rootCmd.Flags().VisitAll(func(f *pflag.Flag) {
+		f.Value.Set(f.DefValue)
+		f.Changed = false
+	})
+
+	for _, cmd := range rootCmd.Commands() {
+		cmd.Flags().VisitAll(func(f *pflag.Flag) {
+			f.Value.Set(f.DefValue)
+			f.Changed = false
 		})
 	}
+}
 
+func TestCLI_ServiceCommand(t *testing.T) {
 	t.Run("ValidCommand", func(t *testing.T) {
 		tDir := t.TempDir()
 		wd, _ := os.Getwd()

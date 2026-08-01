@@ -6,8 +6,15 @@ import (
 )
 
 func init() {
-	setupFlags(serviceCmd)
-	rootCmd.AddCommand(serviceCmd)
+	cmds := []*cobra.Command{
+		serviceCmd,
+		boilCmd,
+	}
+
+	for _, cmd := range cmds {
+		setupFlags(cmd)
+		rootCmd.AddCommand(cmd)
+	}
 }
 
 func setupFlags(c *cobra.Command) {
@@ -26,6 +33,15 @@ var serviceCmd = &cobra.Command{
 	},
 }
 
+var boilCmd = &cobra.Command{
+	Use:   "boil <type>",
+	Short: "Boil (generate) a custom component boilerplate",
+	Args:  cobra.ExactArgs(1),
+	Run: func(cmd *cobra.Command, args []string) {
+		runGenerator(cmd, args[0])
+	},
+}
+
 func runGenerator(c *cobra.Command, compType string) {
 	name, _ := c.Flags().GetString("name")
 	pkg, _ := c.Flags().GetString("pkg")
@@ -40,10 +56,11 @@ func runGenerator(c *cobra.Command, compType string) {
 		WithInterface: withInterface,
 	}
 
-	if err := generator.GenerateComponent(cfg); err != nil {
+	cleanPkg, err := generator.GenerateComponent(cfg)
+	if err != nil {
 		c.Printf("Failed to generate %s: %v\n", compType, err)
 		return
 	}
 
-	c.Printf("Successfully generated %s in package %s!\n", name, pkg)
+	c.Printf("Successfully generated %s in package %s!\n", name, cleanPkg)
 }
